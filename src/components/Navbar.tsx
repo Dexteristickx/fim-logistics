@@ -90,6 +90,14 @@ export function Navbar() {
                 {item.label}
               </Link>
             ))}
+            <Link
+              href="/request"
+              onClick={() => setOpen(false)}
+              className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-fim-forest px-4 py-3 text-sm font-semibold text-fim-cream shadow-sm transition hover:bg-fim-forest-dark"
+            >
+              <Bike className="h-4 w-4 text-fim-gold" />
+              Book Dispatch
+            </Link>
           </div>
         </div>
       )}

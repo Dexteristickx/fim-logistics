@@ -86,28 +86,28 @@ export default function HomePage() {
                 <Hero3DLoader />
 
                 {/* Compact Brand Highlights */}
-                <div className="grid grid-cols-3 gap-2.5">
-                  <div className="flex items-center gap-2 rounded-2xl border border-fim-border bg-white px-3 py-2.5 shadow-sm">
+                <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+                  <div className="flex min-w-0 flex-col items-start gap-1.5 rounded-2xl border border-fim-border bg-white px-2.5 py-2.5 shadow-sm sm:flex-row sm:items-center sm:gap-2 sm:px-3">
                     <Image
                       src="/brand/fim-logo-mark.png"
                       alt="FIM"
                       width={34}
                       height={18}
-                      className="h-5 w-auto shrink-0 object-contain"
+                      className="h-4 w-auto shrink-0 object-contain sm:h-5"
                     />
-                    <span className="text-[11px] font-bold leading-tight text-fim-ink">
+                    <span className="text-[10px] font-bold leading-snug text-fim-ink sm:text-[11px]">
                       Fast. Safe. Reliable.
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 rounded-2xl border border-fim-border bg-white px-3 py-2.5 shadow-sm">
+                  <div className="flex min-w-0 flex-col items-start gap-1.5 rounded-2xl border border-fim-border bg-white px-2.5 py-2.5 shadow-sm sm:flex-row sm:items-center sm:gap-2 sm:px-3">
                     <Lock className="h-4 w-4 shrink-0 text-fim-gold-deep" />
-                    <span className="text-[11px] font-bold leading-tight text-fim-ink">
+                    <span className="text-[10px] font-bold leading-snug text-fim-ink sm:text-[11px]">
                       Delivery PIN Check
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 rounded-2xl border border-fim-border bg-white px-3 py-2.5 shadow-sm">
+                  <div className="flex min-w-0 flex-col items-start gap-1.5 rounded-2xl border border-fim-border bg-white px-2.5 py-2.5 shadow-sm sm:flex-row sm:items-center sm:gap-2 sm:px-3">
                     <Clock className="h-4 w-4 shrink-0 text-fim-forest" />
-                    <span className="text-[11px] font-bold leading-tight text-fim-ink">
+                    <span className="text-[10px] font-bold leading-snug text-fim-ink sm:text-[11px]">
                       Same-Day Dispatch
                     </span>
                   </div>
