@@ -7,7 +7,9 @@ import gsap from "gsap";
 const SESSION_KEY = "fim_splash_seen_v1";
 
 export function FimSplashScreen() {
-  const [visible, setVisible] = useState(false);
+  // Start visible on frame 0 so the landing page never flashes before the splash.
+  // Returning visits in the same session are hidden pre-paint via html[data-fim-splash="done"].
+  const [visible, setVisible] = useState(true);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const logoRef = useRef<HTMLDivElement | null>(null);
   const taglineRef = useRef<HTMLParagraphElement | null>(null);
@@ -17,28 +19,39 @@ export function FimSplashScreen() {
   const progressRef = useRef<HTMLDivElement | null>(null);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
 
+  function finishSplash() {
+    try {
+      sessionStorage.setItem(SESSION_KEY, "1");
+    } catch {
+      // Ignore storage restrictions
+    }
+    if (typeof document !== "undefined") {
+      document.documentElement.dataset.fimSplash = "done";
+    }
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("fim:splash-done"));
+    }
+    setVisible(false);
+  }
+
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const forceReplay = new URLSearchParams(window.location.search).get("splash") === "1";
+    // Pre-paint script already decided whether to skip for returning session navigations
+    if (document.documentElement.dataset.fimSplash === "done") {
+      setVisible(false);
+      window.dispatchEvent(new Event("fim:splash-done"));
+      return;
+    }
 
-    if (prefersReduced && !forceReplay) return;
-
+    document.documentElement.dataset.fimSplash = "active";
     try {
-      if (!forceReplay && sessionStorage.getItem(SESSION_KEY) === "1") {
-        return;
-      }
       sessionStorage.setItem(SESSION_KEY, "1");
     } catch {
       // Ignore storage errors in restricted browsing modes
     }
 
-    setVisible(true);
-  }, []);
-
-  useEffect(() => {
-    if (!visible || !overlayRef.current) return;
+    if (!overlayRef.current) return;
 
     const ctx = gsap.context(() => {
       const wheels = overlayRef.current?.querySelectorAll(".fim-wheel");
@@ -82,7 +95,7 @@ export function FimSplashScreen() {
       const travelX = Math.max(180, trackWidth - riderWidth + 16);
 
       const tl = gsap.timeline({
-        onComplete: () => setVisible(false),
+        onComplete: finishSplash,
       });
       tlRef.current = tl;
 
@@ -130,19 +143,19 @@ export function FimSplashScreen() {
     return () => {
       ctx.revert();
     };
-  }, [visible]);
+  }, []);
 
   function handleSkip() {
     tlRef.current?.kill();
     if (!overlayRef.current) {
-      setVisible(false);
+      finishSplash();
       return;
     }
     gsap.to(overlayRef.current, {
       opacity: 0,
       duration: 0.22,
       ease: "power2.out",
-      onComplete: () => setVisible(false),
+      onComplete: finishSplash,
     });
   }
 
@@ -150,10 +163,11 @@ export function FimSplashScreen() {
 
   return (
     <div
+      id="fim-splash-overlay"
       ref={overlayRef}
       role="status"
       aria-label="Loading FIM Logistics"
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-gradient-to-br from-fim-cream via-fim-cream to-fim-cream-alt fim-route-bg px-6"
+      className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-gradient-to-br from-fim-cream via-fim-cream to-fim-cream-alt fim-route-bg px-6"
     >
       {/* Skip Button */}
       <button

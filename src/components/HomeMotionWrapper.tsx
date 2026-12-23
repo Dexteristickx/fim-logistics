@@ -19,29 +19,36 @@ export function HomeMotionWrapper({ children }: { children: ReactNode }) {
 
     if (prefersReducedMotion) return;
 
+    const splashActive = document.documentElement.dataset.fimSplash === "active";
+    let heroTimeline: gsap.core.Timeline | null = null;
+    let fallbackTimer: number | null = null;
+
     const ctx = gsap.context(() => {
-      // 1. Staggered Hero Entrance
-      gsap.from("[data-gsap='hero-item']", {
-        y: 22,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.09,
-        ease: "power3.out",
-        clearProps: "transform,opacity",
-      });
+      // 1. Staggered Hero Entrance (waits for splash handoff if splash is active)
+      heroTimeline = gsap.timeline({ paused: splashActive });
+      heroTimeline
+        .from("[data-gsap='hero-item']", {
+          y: 22,
+          opacity: 0,
+          duration: 0.7,
+          stagger: 0.09,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        })
+        .from(
+          "[data-gsap='hero-stage']",
+          {
+            y: 26,
+            opacity: 0,
+            scale: 0.96,
+            duration: 0.85,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+          },
+          0.18
+        );
 
-      // 2. 3D Stage Entrance
-      gsap.from("[data-gsap='hero-stage']", {
-        y: 26,
-        opacity: 0,
-        scale: 0.96,
-        duration: 0.85,
-        delay: 0.18,
-        ease: "power3.out",
-        clearProps: "transform,opacity",
-      });
-
-      // 3. Scroll-Triggered Section Card Reveals
+      // 2. Scroll-Triggered Section Card Reveals
       const groups = gsap.utils.toArray<HTMLElement>("[data-gsap='reveal-group']");
       groups.forEach((group) => {
         const cards = group.querySelectorAll("[data-gsap='reveal-card']");
@@ -63,7 +70,20 @@ export function HomeMotionWrapper({ children }: { children: ReactNode }) {
       });
     }, root);
 
-    return () => ctx.revert();
+    const onSplashDone = () => {
+      heroTimeline?.play();
+    };
+
+    if (splashActive) {
+      window.addEventListener("fim:splash-done", onSplashDone, { once: true });
+      fallbackTimer = window.setTimeout(onSplashDone, 3200);
+    }
+
+    return () => {
+      window.removeEventListener("fim:splash-done", onSplashDone);
+      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+      ctx.revert();
+    };
   }, []);
 
   return <div ref={rootRef}>{children}</div>;
