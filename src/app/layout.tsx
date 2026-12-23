@@ -41,7 +41,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-fim-cream font-sans text-fim-ink antialiased">
         <FimSplashScreen />
-        {children}
+        <div id="fim-app-shell">{children}</div>
       </body>
     </html>
   );

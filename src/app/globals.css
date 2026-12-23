@@ -25,6 +25,16 @@ html[data-fim-splash="active"] body {
   overflow: hidden;
 }
 
+html[data-fim-splash="active"] #fim-app-shell {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#fim-app-shell {
+  transition: opacity 0.25s ease-out;
+}
+
 /* Subtle route pattern echoing the FIM brand badge */
 .fim-route-bg {
   background-image: radial-gradient(rgba(16, 81, 61, 0.08) 1px, transparent 1px);

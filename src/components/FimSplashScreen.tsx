@@ -167,7 +167,8 @@ export function FimSplashScreen() {
       ref={overlayRef}
       role="status"
       aria-label="Loading FIM Logistics"
-      className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-gradient-to-br from-fim-cream via-fim-cream to-fim-cream-alt fim-route-bg px-6"
+      style={{ backgroundColor: "#FDFEF8" }}
+      className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-fim-cream fim-route-bg px-6"
     >
       {/* Skip Button */}
       <button
