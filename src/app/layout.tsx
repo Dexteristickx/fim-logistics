@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { FimSplashScreen } from "@/components/FimSplashScreen";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -34,6 +35,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-fim-cream font-sans text-fim-ink antialiased">
+        <FimSplashScreen />
         {children}
       </body>
     </html>

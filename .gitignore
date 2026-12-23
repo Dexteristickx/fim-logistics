@@ -7,3 +7,5 @@ out/
 data/store.json
 *.log
 .DS_Store
+
+.vercel
