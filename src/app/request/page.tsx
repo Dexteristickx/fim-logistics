@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Bike,
@@ -13,6 +13,8 @@ import {
   MessageCircle,
   ArrowRight,
   KeyRound,
+  Zap,
+  Clock,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -21,9 +23,17 @@ import {
   IBADAN_ZONES,
   calculateDeliveryQuote,
   formatNaira,
+  getDefaultPricingConfig,
   getZoneById,
 } from "@/lib/ibadan-zones";
-import { Coordinates, PackageSize, PaymentMethod, ServiceType } from "@/lib/types";
+import {
+  Coordinates,
+  DeliverySpeed,
+  PackageSize,
+  PaymentMethod,
+  PricingConfig,
+  ServiceType,
+} from "@/lib/types";
 
 interface BookingConfirmation {
   trackingCode: string;
@@ -53,12 +63,25 @@ export default function RequestRiderPage() {
   const [recipientPhone, setRecipientPhone] = useState("");
   const [packageDescription, setPackageDescription] = useState("");
   const [packageSize, setPackageSize] = useState<PackageSize>("small");
+  const [deliverySpeed, setDeliverySpeed] = useState<DeliverySpeed>("standard");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("pay_on_pickup");
+  const [pricing, setPricing] = useState<PricingConfig>(() => getDefaultPricingConfig());
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [confirmation, setConfirmation] = useState<BookingConfirmation | null>(null);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/pricing", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.pricing) setPricing(d.pricing as PricingConfig);
+      })
+      .catch(() => {
+        // Keep default Ibadan pricing if offline
+      });
+  }, []);
 
   const effectivePickup = useMemo(() => {
     const z = getZoneById(pickupZoneId) ?? IBADAN_ZONES[0];
@@ -79,8 +102,19 @@ export default function RequestRiderPage() {
         dropoffCoords: effectiveDropoff,
         packageSize,
         serviceType,
+        deliverySpeed,
+        pricing,
       }),
-    [pickupZoneId, dropoffZoneId, effectivePickup, effectiveDropoff, packageSize, serviceType]
+    [
+      pickupZoneId,
+      dropoffZoneId,
+      effectivePickup,
+      effectiveDropoff,
+      packageSize,
+      serviceType,
+      deliverySpeed,
+      pricing,
+    ]
   );
 
   async function handleSubmit(e: FormEvent) {
@@ -108,6 +142,7 @@ export default function RequestRiderPage() {
           recipientPhone,
           packageDescription,
           packageSize,
+          deliverySpeed,
           paymentMethod,
         }),
       });
@@ -477,6 +512,53 @@ export default function RequestRiderPage() {
                       />
                     </div>
 
+                    {/* Delivery Speed: Standard vs Express */}
+                    <div>
+                      <label className="block text-xs font-semibold text-fim-muted">
+                        Dispatch Speed Tier
+                      </label>
+                      <div className="mt-1.5 grid gap-2.5 sm:grid-cols-2">
+                        <button
+                          type="button"
+                          onClick={() => setDeliverySpeed("standard")}
+                          className={`flex items-start gap-2.5 rounded-xl border p-3 text-left transition ${
+                            deliverySpeed === "standard"
+                              ? "border-fim-forest bg-fim-forest-soft/70"
+                              : "border-fim-border bg-white hover:border-fim-forest/40"
+                          }`}
+                        >
+                          <Clock className="mt-0.5 h-4 w-4 shrink-0 text-fim-forest" />
+                          <div>
+                            <p className="text-xs font-extrabold text-fim-ink">
+                              Standard Same-Day
+                            </p>
+                            <p className="text-[11px] text-fim-muted">
+                              Affordable Ibadan dispatch · No extra fee
+                            </p>
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeliverySpeed("express")}
+                          className={`flex items-start gap-2.5 rounded-xl border p-3 text-left transition ${
+                            deliverySpeed === "express"
+                              ? "border-fim-forest bg-fim-gold-soft"
+                              : "border-fim-border bg-white hover:border-fim-forest/40"
+                          }`}
+                        >
+                          <Zap className="mt-0.5 h-4 w-4 shrink-0 text-fim-gold-deep" />
+                          <div>
+                            <p className="text-xs font-extrabold text-fim-ink">
+                              Express Direct (+{formatNaira(pricing.expressSurchargeNgn)})
+                            </p>
+                            <p className="text-[11px] text-fim-muted">
+                              Dedicated rider · Priority non-stop route
+                            </p>
+                          </div>
+                        </button>
+                      </div>
+                    </div>
+
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
                         <label className="block text-xs font-semibold text-fim-muted">
@@ -552,21 +634,42 @@ export default function RequestRiderPage() {
                       }}
                     />
 
-                    <div className="mt-4 space-y-2.5 rounded-2xl bg-fim-cream-alt p-4">
+                    <div className="mt-4 space-y-2 rounded-2xl bg-fim-cream-alt p-4">
                       <div className="flex items-center justify-between text-xs text-fim-muted">
-                        <span>Estimated Distance</span>
+                        <span>Zone Base Fare (Ibadan)</span>
                         <span className="font-bold text-fim-ink">
-                          {quote.estimatedDistanceKm} km
+                          {formatNaira(quote.baseFeeNgn)}
                         </span>
                       </div>
                       <div className="flex items-center justify-between text-xs text-fim-muted">
-                        <span>Estimated Delivery Time</span>
+                        <span>
+                          Road Distance ({quote.estimatedDistanceKm} km · ~
+                          {quote.estimatedEtaMinutes} mins)
+                        </span>
                         <span className="font-bold text-fim-ink">
-                          ~{quote.estimatedEtaMinutes} mins
+                          {quote.distanceFeeNgn > 0
+                            ? `+${formatNaira(quote.distanceFeeNgn)}`
+                            : "Included"}
                         </span>
                       </div>
+                      {quote.sizeFeeNgn > 0 && (
+                        <div className="flex items-center justify-between text-xs text-fim-muted">
+                          <span>Package Size ({packageSize})</span>
+                          <span className="font-bold text-fim-ink">
+                            +{formatNaira(quote.sizeFeeNgn)}
+                          </span>
+                        </div>
+                      )}
+                      {quote.speedFeeNgn > 0 && (
+                        <div className="flex items-center justify-between text-xs text-fim-muted">
+                          <span>Express Direct Priority</span>
+                          <span className="font-bold text-fim-gold-deep">
+                            +{formatNaira(quote.speedFeeNgn)}
+                          </span>
+                        </div>
+                      )}
                       <div className="flex items-center justify-between border-t border-fim-border pt-2.5">
-                        <span className="text-sm font-bold text-fim-ink">Estimated Fee</span>
+                        <span className="text-sm font-bold text-fim-ink">Total Estimate</span>
                         <span className="text-xl font-extrabold text-fim-forest">
                           {formatNaira(quote.quotedFeeNgn)}
                         </span>

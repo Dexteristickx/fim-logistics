@@ -4,7 +4,19 @@ export type ServiceType = "pickup" | "delivery" | "dropoff";
 
 export type PackageSize = "small" | "medium" | "large";
 
+export type DeliverySpeed = "standard" | "express";
+
 export type PaymentMethod = "pay_on_pickup" | "pay_on_delivery" | "online_transfer";
+
+export interface PricingConfig {
+  freeKmThreshold: number;
+  perKmRateNgn: number;
+  expressSurchargeNgn: number;
+  mediumSizeSurchargeNgn: number;
+  largeSizeSurchargeNgn: number;
+  zoneBaseFees: Record<string, number>;
+  updatedAt: string;
+}
 
 export type OrderStatus =
   | "pending"
@@ -117,6 +129,7 @@ export interface OrderRecord {
   recipientPhone: string;
   packageDescription: string;
   packageSize: PackageSize;
+  deliverySpeed?: DeliverySpeed;
   estimatedDistanceKm: number;
   estimatedEtaMinutes: number;
   quotedFeeNgn: number;

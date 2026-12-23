@@ -13,12 +13,20 @@ import {
   Plus,
   RefreshCw,
   ShieldCheck,
+  SlidersHorizontal,
   UserCheck,
+  Zap,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { LiveIbadanMap } from "@/components/LiveIbadanMap";
-import { formatNaira } from "@/lib/ibadan-zones";
-import { ORDER_STATUS_META, OrderStatus, Coordinates } from "@/lib/types";
+import { IBADAN_ZONES, formatNaira } from "@/lib/ibadan-zones";
+import {
+  ORDER_STATUS_META,
+  OrderStatus,
+  Coordinates,
+  DeliverySpeed,
+  PricingConfig,
+} from "@/lib/types";
 
 interface AdminOrder {
   id: string;
@@ -35,6 +43,7 @@ interface AdminOrder {
   recipientName: string;
   recipientPhone: string;
   packageDescription: string;
+  deliverySpeed?: DeliverySpeed;
   quotedFeeNgn: number;
   paymentMethod: string;
   riderId: string | null;
@@ -75,10 +84,16 @@ export default function AdminDashboardPage() {
   const [newRiderPin, setNewRiderPin] = useState("");
   const [newRiderPlate, setNewRiderPlate] = useState("");
 
+  // Pricing & Zones manager
+  const [showPricing, setShowPricing] = useState(false);
+  const [pricing, setPricing] = useState<PricingConfig | null>(null);
+  const [savingPricing, setSavingPricing] = useState(false);
+
   const loadDashboard = useCallback(async () => {
-    const [oRes, rRes] = await Promise.all([
+    const [oRes, rRes, pRes] = await Promise.all([
       fetch("/api/orders", { cache: "no-store" }),
       fetch("/api/admin/riders", { cache: "no-store" }),
+      fetch("/api/pricing", { cache: "no-store" }),
     ]);
     if (oRes.status === 401 || rRes.status === 401) {
       setAuthenticated(false);
@@ -86,8 +101,10 @@ export default function AdminDashboardPage() {
     }
     const oJson = await oRes.json();
     const rJson = await rRes.json();
+    const pJson = pRes.ok ? await pRes.json() : null;
     setOrders(oJson.orders || []);
     setRiders(rJson.riders || []);
+    if (pJson?.pricing) setPricing(pJson.pricing as PricingConfig);
   }, []);
 
   useEffect(() => {
@@ -202,6 +219,36 @@ export default function AdminDashboardPage() {
     await loadDashboard();
   }
 
+  async function handleSavePricing(e: FormEvent) {
+    e.preventDefault();
+    if (!pricing) return;
+    setSavingPricing(true);
+    setFeedback("");
+    try {
+      const res = await fetch("/api/pricing", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          freeKmThreshold: Number(pricing.freeKmThreshold),
+          perKmRateNgn: Number(pricing.perKmRateNgn),
+          expressSurchargeNgn: Number(pricing.expressSurchargeNgn),
+          mediumSizeSurchargeNgn: Number(pricing.mediumSizeSurchargeNgn),
+          largeSizeSurchargeNgn: Number(pricing.largeSizeSurchargeNgn),
+          zoneBaseFees: pricing.zoneBaseFees,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setFeedback(json.error || "Could not save pricing.");
+      } else {
+        setPricing(json.pricing as PricingConfig);
+        setFeedback("Ibadan pricing & zone rates updated live!");
+      }
+    } finally {
+      setSavingPricing(false);
+    }
+  }
+
   if (checkingAuth) {
     return (
       <div className="min-h-screen bg-fim-cream">
@@ -292,13 +339,24 @@ export default function AdminDashboardPage() {
               Assign riders, monitor live fleet positions, and manage deliveries.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={loadDashboard}
               className="inline-flex items-center gap-1.5 rounded-xl border border-fim-border bg-white px-3.5 py-2 text-xs font-bold text-fim-forest hover:bg-fim-forest-soft"
             >
               <RefreshCw className="h-3.5 w-3.5" /> Refresh
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowPricing((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
+                showPricing
+                  ? "border-fim-forest bg-fim-forest-soft text-fim-forest"
+                  : "border-fim-border bg-white text-fim-ink hover:border-fim-forest/40"
+              }`}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-fim-gold-deep" /> Pricing &amp; Zones
             </button>
             <button
               type="button"
@@ -340,6 +398,145 @@ export default function AdminDashboardPage() {
             </div>
           ))}
         </div>
+
+        {/* Pricing & Ibadan Zones Manager */}
+        {showPricing && pricing && (
+          <form
+            onSubmit={handleSavePricing}
+            className="mt-5 space-y-5 rounded-3xl border border-fim-border bg-white p-6 shadow-card"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-extrabold text-fim-ink">
+                  Ibadan Pricing &amp; Zone Rate Manager
+                </h2>
+                <p className="text-xs text-fim-muted">
+                  Adjust fuel/distance rates, Express priority fee, and base rates for all 14 Ibadan zones. Changes apply immediately on /request.
+                </p>
+              </div>
+              <button
+                type="submit"
+                disabled={savingPricing}
+                className="rounded-xl bg-fim-forest px-4 py-2 text-xs font-bold text-fim-cream hover:bg-fim-forest-dark disabled:opacity-60"
+              >
+                {savingPricing ? "Saving..." : "Save Live Rates"}
+              </button>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              <div>
+                <label className="block text-[11px] font-bold text-fim-muted">
+                  Rate per Extra km (₦)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={2000}
+                  value={pricing.perKmRateNgn}
+                  onChange={(e) =>
+                    setPricing({ ...pricing, perKmRateNgn: Number(e.target.value) })
+                  }
+                  className="mt-1 w-full rounded-xl border border-fim-border bg-fim-cream/60 px-3 py-2 text-sm font-bold"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-fim-muted">
+                  Included Base km
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={20}
+                  value={pricing.freeKmThreshold}
+                  onChange={(e) =>
+                    setPricing({ ...pricing, freeKmThreshold: Number(e.target.value) })
+                  }
+                  className="mt-1 w-full rounded-xl border border-fim-border bg-fim-cream/60 px-3 py-2 text-sm font-bold"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-fim-muted">
+                  Express Priority (+₦)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={10000}
+                  value={pricing.expressSurchargeNgn}
+                  onChange={(e) =>
+                    setPricing({ ...pricing, expressSurchargeNgn: Number(e.target.value) })
+                  }
+                  className="mt-1 w-full rounded-xl border border-fim-border bg-fim-gold-soft px-3 py-2 text-sm font-bold"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-fim-muted">
+                  Medium Parcel (+₦)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={5000}
+                  value={pricing.mediumSizeSurchargeNgn}
+                  onChange={(e) =>
+                    setPricing({ ...pricing, mediumSizeSurchargeNgn: Number(e.target.value) })
+                  }
+                  className="mt-1 w-full rounded-xl border border-fim-border bg-fim-cream/60 px-3 py-2 text-sm font-bold"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-fim-muted">
+                  Large Parcel (+₦)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={10000}
+                  value={pricing.largeSizeSurchargeNgn}
+                  onChange={(e) =>
+                    setPricing({ ...pricing, largeSizeSurchargeNgn: Number(e.target.value) })
+                  }
+                  className="mt-1 w-full rounded-xl border border-fim-border bg-fim-cream/60 px-3 py-2 text-sm font-bold"
+                />
+              </div>
+            </div>
+
+            <div>
+              <p className="mb-2 text-xs font-bold uppercase tracking-wider text-fim-muted">
+                Ibadan Zone Base Fares (₦)
+              </p>
+              <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5">
+                {IBADAN_ZONES.map((z) => (
+                  <div
+                    key={z.id}
+                    className="rounded-xl border border-fim-border bg-fim-cream/50 p-2.5"
+                  >
+                    <label className="block text-[11px] font-bold text-fim-ink truncate">
+                      {z.name}
+                    </label>
+                    <input
+                      type="number"
+                      min={500}
+                      max={25000}
+                      step={100}
+                      value={pricing.zoneBaseFees[z.id] ?? z.baseFeeNgn}
+                      onChange={(e) =>
+                        setPricing({
+                          ...pricing,
+                          zoneBaseFees: {
+                            ...pricing.zoneBaseFees,
+                            [z.id]: Number(e.target.value),
+                          },
+                        })
+                      }
+                      className="mt-1 w-full rounded-lg border border-fim-border bg-white px-2.5 py-1 text-xs font-extrabold text-fim-forest"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </form>
+        )}
 
         {/* Add Rider Drawer */}
         {showAddRider && (
@@ -424,6 +621,11 @@ export default function AdminDashboardPage() {
                     <span className="rounded-full bg-fim-forest-soft px-2.5 py-0.5 text-[11px] font-bold text-fim-forest">
                       {ORDER_STATUS_META[order.status].label}
                     </span>
+                    {order.deliverySpeed === "express" && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-fim-gold-soft border border-fim-gold/60 px-2 py-0.5 text-[11px] font-bold text-fim-gold-deep">
+                        <Zap className="h-3 w-3" /> Express
+                      </span>
+                    )}
                     <span className="text-xs font-bold text-fim-ink">
                       {formatNaira(order.quotedFeeNgn)}
                     </span>

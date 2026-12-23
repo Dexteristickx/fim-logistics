@@ -29,6 +29,7 @@ export const createOrderSchema = z.object({
   recipientPhone: nigeriaPhoneSchema,
   packageDescription: z.string().trim().min(2, "Describe the item briefly").max(240),
   packageSize: z.enum(["small", "medium", "large"]),
+  deliverySpeed: z.enum(["standard", "express"]).default("standard"),
   paymentMethod: z.enum(["pay_on_pickup", "pay_on_delivery", "online_transfer"]),
   turnstileToken: z.string().optional(),
 });
@@ -81,4 +82,16 @@ export const createRiderSchema = z.object({
   pinCode: z.string().trim().regex(/^\d{4}$/, "PIN must be 4 digits"),
   plateNumber: z.string().trim().min(4).max(20).toUpperCase(),
   vehicleType: z.enum(["bike", "van"]).default("bike"),
+});
+
+export const updatePricingSchema = z.object({
+  freeKmThreshold: z.number().min(0).max(20),
+  perKmRateNgn: z.number().min(0).max(2000),
+  expressSurchargeNgn: z.number().min(0).max(10000),
+  mediumSizeSurchargeNgn: z.number().min(0).max(5000),
+  largeSizeSurchargeNgn: z.number().min(0).max(10000),
+  zoneBaseFees: z.record(
+    z.string().refine((v) => validZoneIds.includes(v), "Invalid Ibadan zone ID"),
+    z.number().min(500).max(25000)
+  ),
 });

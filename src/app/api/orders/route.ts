@@ -72,6 +72,7 @@ export async function POST(req: Request) {
   const pickupCoords = data.pickupCoords ?? { lat: pickupZone.lat, lng: pickupZone.lng };
   const dropoffCoords = data.dropoffCoords ?? { lat: dropoffZone.lat, lng: dropoffZone.lng };
 
+  const pricing = db.getPricing();
   const quote = calculateDeliveryQuote({
     pickupZoneId: data.pickupZoneId,
     dropoffZoneId: data.dropoffZoneId,
@@ -79,6 +80,8 @@ export async function POST(req: Request) {
     dropoffCoords,
     packageSize: data.packageSize,
     serviceType: data.serviceType,
+    deliverySpeed: data.deliverySpeed,
+    pricing,
   });
 
   const trackingCode = generateTrackingCode();
@@ -105,6 +108,7 @@ export async function POST(req: Request) {
     recipientPhone: data.recipientPhone,
     packageDescription: data.packageDescription,
     packageSize: data.packageSize,
+    deliverySpeed: data.deliverySpeed,
     estimatedDistanceKm: quote.estimatedDistanceKm,
     estimatedEtaMinutes: quote.estimatedEtaMinutes,
     quotedFeeNgn: quote.quotedFeeNgn,

@@ -1,3 +1,5 @@
+import { DeliverySpeed, PricingConfig } from "./types";
+
 export interface IbadanZone {
   id: string;
   name: string;
@@ -52,6 +54,22 @@ export function haversineKm(
   return R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
 }
 
+export function getDefaultPricingConfig(): PricingConfig {
+  const zoneBaseFees: Record<string, number> = {};
+  for (const z of IBADAN_ZONES) {
+    zoneBaseFees[z.id] = z.baseFeeNgn;
+  }
+  return {
+    freeKmThreshold: 3,
+    perKmRateNgn: 180,
+    expressSurchargeNgn: 700,
+    mediumSizeSurchargeNgn: 300,
+    largeSizeSurchargeNgn: 700,
+    zoneBaseFees,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 export function calculateDeliveryQuote(params: {
   pickupZoneId: string;
   dropoffZoneId: string;
@@ -59,11 +77,18 @@ export function calculateDeliveryQuote(params: {
   dropoffCoords?: { lat: number; lng: number };
   packageSize: "small" | "medium" | "large";
   serviceType: "pickup" | "delivery" | "dropoff";
+  deliverySpeed?: DeliverySpeed;
+  pricing?: PricingConfig;
 }): {
   estimatedDistanceKm: number;
   estimatedEtaMinutes: number;
+  baseFeeNgn: number;
+  distanceFeeNgn: number;
+  sizeFeeNgn: number;
+  speedFeeNgn: number;
   quotedFeeNgn: number;
 } {
+  const pricing = params.pricing ?? getDefaultPricingConfig();
   const pickupZone = getZoneById(params.pickupZoneId) ?? IBADAN_ZONES[0];
   const dropoffZone = getZoneById(params.dropoffZoneId) ?? IBADAN_ZONES[5];
 
@@ -74,21 +99,41 @@ export function calculateDeliveryQuote(params: {
   const straightKm = haversineKm(pCoords, dCoords);
   const roadKm = Math.max(1.2, Number((straightKm * 1.32).toFixed(1)));
 
-  const baseFee = Math.round((pickupZone.baseFeeNgn + dropoffZone.baseFeeNgn) / 2);
-  const distanceSurcharge = Math.max(0, Math.round((roadKm - 3) * 180));
-  const sizeSurcharge =
-    params.packageSize === "large" ? 700 : params.packageSize === "medium" ? 300 : 0;
+  const pickupBase = pricing.zoneBaseFees[pickupZone.id] ?? pickupZone.baseFeeNgn;
+  const dropoffBase = pricing.zoneBaseFees[dropoffZone.id] ?? dropoffZone.baseFeeNgn;
+  const baseFeeNgn = Math.round((pickupBase + dropoffBase) / 2);
+
+  const distanceFeeNgn = Math.max(
+    0,
+    Math.round((roadKm - pricing.freeKmThreshold) * pricing.perKmRateNgn)
+  );
+  const sizeFeeNgn =
+    params.packageSize === "large"
+      ? pricing.largeSizeSurchargeNgn
+      : params.packageSize === "medium"
+        ? pricing.mediumSizeSurchargeNgn
+        : 0;
+  const speedFeeNgn =
+    params.deliverySpeed === "express" ? pricing.expressSurchargeNgn : 0;
 
   // Round up cleanly to nearest ₦100
-  const raw = baseFee + distanceSurcharge + sizeSurcharge;
+  const raw = baseFeeNgn + distanceFeeNgn + sizeFeeNgn + speedFeeNgn;
   const quotedFeeNgn = Math.ceil(raw / 100) * 100;
 
-  // Average dispatch bike speed in Ibadan traffic ~22 km/h + 12 min pickup buffer
-  const estimatedEtaMinutes = Math.max(20, Math.round((roadKm / 22) * 60 + 12));
+  // Average dispatch bike speed in Ibadan traffic ~22 km/h (+ buffer; express is ~30% faster)
+  const standardEta = Math.max(20, Math.round((roadKm / 22) * 60 + 12));
+  const estimatedEtaMinutes =
+    params.deliverySpeed === "express"
+      ? Math.max(15, Math.round(standardEta * 0.7))
+      : standardEta;
 
   return {
     estimatedDistanceKm: roadKm,
     estimatedEtaMinutes,
+    baseFeeNgn,
+    distanceFeeNgn,
+    sizeFeeNgn,
+    speedFeeNgn,
     quotedFeeNgn,
   };
 }

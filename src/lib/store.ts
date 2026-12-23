@@ -2,11 +2,13 @@ import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
-import { OrderRecord, RiderRecord } from "./types";
+import { OrderRecord, PricingConfig, RiderRecord } from "./types";
+import { getDefaultPricingConfig } from "./ibadan-zones";
 
 interface StoreData {
   riders: RiderRecord[];
   orders: OrderRecord[];
+  pricing?: PricingConfig;
 }
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -222,5 +224,23 @@ export const db = {
     data.riders[idx] = updater(data.riders[idx]);
     saveStore(data);
     return data.riders[idx];
+  },
+  getPricing(): PricingConfig {
+    const data = loadStore();
+    if (!data.pricing) {
+      data.pricing = getDefaultPricingConfig();
+      saveStore(data);
+    }
+    return data.pricing;
+  },
+  updatePricing(next: Omit<PricingConfig, "updatedAt">): PricingConfig {
+    const data = loadStore();
+    const updated: PricingConfig = {
+      ...next,
+      updatedAt: new Date().toISOString(),
+    };
+    data.pricing = updated;
+    saveStore(data);
+    return updated;
   },
 };
