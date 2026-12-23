@@ -31,7 +31,7 @@ export function Navbar() {
               priority
             />
           </div>
-          <span className="hidden text-sm font-extrabold tracking-wide text-fim-forest sm:inline">
+          <span className="text-sm font-extrabold tracking-wide text-fim-forest">
             FIM LOGISTICS
           </span>
         </Link>
