@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import "leaflet/dist/leaflet.css";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: #fdfef8;
+    color: #16211d;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Subtle route pattern echoing the FIM brand badge */
+.fim-route-bg {
+  background-image: radial-gradient(rgba(16, 81, 61, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Custom pulsing ring for live rider GPS marker on Leaflet map */
+@keyframes fim-pulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.fim-rider-pulse {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+}
+
+.fim-rider-pulse::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: rgba(16, 81, 61, 0.35);
+  animation: fim-pulse 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.fim-rider-core {
+  position: relative;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background: #10513d;
+  border: 2.5px solid #d3bb82;
+  box-shadow: 0 4px 12px rgba(16, 81, 61, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fdfef8;
+}
+
+.leaflet-container {
+  font-family: inherit;
+  z-index: 1;
+}
