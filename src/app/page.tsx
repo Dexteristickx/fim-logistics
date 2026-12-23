@@ -31,17 +31,16 @@ export default function HomePage() {
           <section className="relative overflow-hidden border-b border-fim-border bg-gradient-to-br from-fim-cream via-fim-cream to-fim-cream-alt fim-route-bg">
             <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:py-16">
               <div className="lg:col-span-6">
-                <div
+                <p
                   data-gsap="hero-item"
-                  className="inline-flex items-center gap-2 rounded-full border border-fim-gold/50 bg-fim-gold-soft px-3.5 py-1.5 text-xs font-bold text-fim-forest"
+                  className="text-xs font-bold uppercase tracking-widest text-fim-gold-deep"
                 >
-                  <MapPin className="h-3.5 w-3.5 text-fim-gold-deep" />
-                  Serving All Major Zones in Ibadan
-                </div>
+                  Pickups, Deliveries &amp; Drop-offs
+                </p>
 
                 <h1
                   data-gsap="hero-item"
-                  className="mt-5 text-4xl font-extrabold tracking-tight text-fim-ink sm:text-5xl lg:text-[3.15rem] lg:leading-[1.1]"
+                  className="mt-3 text-4xl font-extrabold tracking-tight text-fim-ink sm:text-5xl lg:text-[3.15rem] lg:leading-[1.1]"
                 >
                   We&apos;re here to move{" "}
                   <span className="text-fim-forest">what matters.</span>
@@ -51,11 +50,8 @@ export default function HomePage() {
                   data-gsap="hero-item"
                   className="mt-4 max-w-xl text-base leading-relaxed text-fim-muted sm:text-lg"
                 >
-                  Request a verified dispatch rider in under 45 seconds for{" "}
-                  <strong className="text-fim-ink">
-                    Pickups, Deliveries &amp; Drop-offs
-                  </strong>{" "}
-                  across Ibadan—and watch every movement live from pickup to doorstep.
+                  Book a dispatch rider anywhere in Ibadan and follow your package
+                  live until it gets to the doorstep.
                 </p>
 
                 <div data-gsap="hero-item" className="mt-7 flex flex-wrap items-center gap-3">
@@ -64,32 +60,32 @@ export default function HomePage() {
                     className="inline-flex items-center gap-2.5 rounded-xl bg-fim-forest px-6 py-3.5 text-sm font-bold text-fim-cream shadow-md transition duration-200 hover:-translate-y-0.5 hover:bg-fim-forest-dark"
                   >
                     <Bike className="h-4 w-4 text-fim-gold" />
-                    Request a Rider Now
+                    Request a Rider
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                   <Link
-                    href="/track/FIM-DEMO-2026"
+                    href="/track"
                     className="inline-flex items-center gap-2 rounded-xl border border-fim-border bg-white px-5 py-3.5 text-sm font-bold text-fim-forest transition duration-200 hover:-translate-y-0.5 hover:border-fim-forest/40 hover:bg-fim-forest-soft/50"
                   >
                     <Navigation className="h-4 w-4 text-fim-gold-deep" />
-                    View Live Demo Tracking
+                    Track a Package
                   </Link>
                 </div>
 
                 {/* Instant Track Widget */}
                 <div data-gsap="hero-item" className="mt-8 max-w-xl">
-                  <p className="mb-2 text-xs font-bold uppercase tracking-wider text-fim-muted">
-                    Already have a tracking code?
+                  <p className="mb-2 text-xs font-semibold text-fim-muted">
+                    Track your order
                   </p>
                   <TrackingLookupForm />
                 </div>
               </div>
 
-              {/* Interactive 3D Three.js + GSAP Stage */}
+              {/* Interactive 3D Stage */}
               <div data-gsap="hero-stage" className="space-y-4 lg:col-span-6">
                 <Hero3DLoader />
 
-                {/* Compact Brand Trust Bar */}
+                {/* Compact Brand Highlights */}
                 <div className="grid grid-cols-3 gap-2.5">
                   <div className="flex items-center gap-2 rounded-2xl border border-fim-border bg-white px-3 py-2.5 shadow-sm">
                     <Image
@@ -106,13 +102,13 @@ export default function HomePage() {
                   <div className="flex items-center gap-2 rounded-2xl border border-fim-border bg-white px-3 py-2.5 shadow-sm">
                     <Lock className="h-4 w-4 shrink-0 text-fim-gold-deep" />
                     <span className="text-[11px] font-bold leading-tight text-fim-ink">
-                      4-Digit PIN Handoff
+                      Delivery PIN Check
                     </span>
                   </div>
                   <div className="flex items-center gap-2 rounded-2xl border border-fim-border bg-white px-3 py-2.5 shadow-sm">
                     <Clock className="h-4 w-4 shrink-0 text-fim-forest" />
                     <span className="text-[11px] font-bold leading-tight text-fim-ink">
-                      45s Guest Booking
+                      Same-Day Dispatch
                     </span>
                   </div>
                 </div>
@@ -124,10 +120,10 @@ export default function HomePage() {
           <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
             <div className="max-w-2xl">
               <span className="text-xs font-bold uppercase tracking-widest text-fim-gold-deep">
-                Simple 3-Step Dispatch
+                How It Works
               </span>
               <h2 className="mt-2 text-2xl font-extrabold text-fim-ink sm:text-3xl">
-                From request to doorstep—tracked every kilometer.
+                Send a package in three simple steps.
               </h2>
             </div>
 
@@ -136,20 +132,20 @@ export default function HomePage() {
                 {
                   step: "01",
                   icon: MapPin,
-                  title: "Set Pickup & Drop-off",
-                  desc: "Choose your Ibadan zones, add the nearest bus-stop or landmark, and see your transparent delivery fee upfront.",
+                  title: "Enter Pickup & Drop-off",
+                  desc: "Select your areas in Ibadan, add the nearest bus stop or landmark, and see your delivery fee right away.",
                 },
                 {
                   step: "02",
                   icon: Bike,
-                  title: "Rider Assigned Instantly",
-                  desc: "Our dispatch hub assigns the nearest available FIM rider and gives you an unguessable tracking link + 4-digit PIN.",
+                  title: "We Assign a Rider",
+                  desc: "Our dispatch team sends the nearest available rider and gives you a tracking code and delivery PIN.",
                 },
                 {
                   step: "03",
                   icon: PackageCheck,
-                  title: "Track Live & Confirm",
-                  desc: "Watch your rider move on the Ibadan map with milestone timestamps. Delivery completes only with the recipient's PIN.",
+                  title: "Follow Live & Confirm",
+                  desc: "Check your rider's movement on the map until arrival. Delivery closes once the recipient shares their PIN.",
                 },
               ].map((item) => (
                 <div
@@ -178,17 +174,17 @@ export default function HomePage() {
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-widest text-fim-gold-deep">
-                    Ibadan Coverage &amp; Transparent Rates
+                    Delivery Rates
                   </span>
                   <h2 className="mt-2 text-2xl font-extrabold text-fim-ink sm:text-3xl">
-                    Popular Dispatch Zones
+                    Areas We Cover in Ibadan
                   </h2>
                 </div>
                 <Link
                   href="/request"
                   className="inline-flex items-center gap-1.5 text-sm font-bold text-fim-forest hover:underline"
                 >
-                  Calculate exact route fee <ArrowRight className="h-4 w-4" />
+                  Check your route price <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
 
@@ -220,11 +216,10 @@ export default function HomePage() {
                 className="rounded-3xl bg-fim-forest p-8 text-fim-cream transition duration-200 hover:-translate-y-1"
               >
                 <Smartphone className="h-8 w-8 text-fim-gold" />
-                <h3 className="mt-4 text-xl font-extrabold">FIM Rider Mobile Portal</h3>
+                <h3 className="mt-4 text-xl font-extrabold">For FIM Riders</h3>
                 <p className="mt-2 text-sm leading-relaxed text-fim-cream/80">
-                  Built as an installable PWA for Android &amp; iOS. Riders view assigned
-                  pickups, stream live GPS movement during active trips, and verify drop-offs
-                  with the recipient&apos;s 4-digit PIN.
+                  Sign in to view your assigned pickups, share live trip location, and
+                  confirm drop-offs with the recipient&apos;s delivery PIN.
                 </p>
                 <Link
                   href="/rider"
@@ -240,18 +235,17 @@ export default function HomePage() {
               >
                 <ShieldCheck className="h-8 w-8 text-fim-forest" />
                 <h3 className="mt-4 text-xl font-extrabold text-fim-ink">
-                  Dispatch Operations Hub
+                  Dispatch Office
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-fim-muted">
-                  Protected admin console for FIM dispatchers to monitor incoming requests,
-                  assign riders on a live Ibadan fleet map, and inspect immutable delivery
-                  audit trails.
+                  Manage incoming customer requests, assign riders, update delivery rates,
+                  and monitor active trips across the city.
                 </p>
                 <Link
                   href="/admin"
                   className="mt-6 inline-flex items-center gap-2 rounded-xl border border-fim-forest bg-fim-forest-soft px-5 py-2.5 text-sm font-bold text-fim-forest transition hover:bg-fim-forest hover:text-fim-cream"
                 >
-                  Open Dispatch Hub <ArrowRight className="h-4 w-4" />
+                  Open Dispatch Console <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
             </div>

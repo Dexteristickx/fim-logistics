@@ -20,6 +20,7 @@ Build a mobile-first logistics web platform for **FIM Logistics (Ibadan)** where
 - [x] Initialized Git repo (`main`, commit `556e198`), pushed to https://github.com/Dexteristickx/fim-logistics, and deployed live to Vercel: https://fim-logistics.vercel.app
 - [x] Built GPU-accelerated moving-rider splash screen (`FimSplashScreen.tsx`, +1 kB impact, zero-flash frame-0 render, coordinated GSAP handoff to landing page, once-per-session, `?splash=1` replay, Skip button, `prefers-reduced-motion`) — pushed (`78b651c`) & live on Vercel
 - [x] Added Ibadan Standard vs. Express Direct dispatch tiers, itemized fee breakdown on `/request`, `/api/pricing` endpoint, and live Pricing & Zones Manager in `/admin`
+- [x] Removed `Ibadan Dispatch` label beside FIM navbar logo and stripped AI-sounding copy, symbol clutter, and demo hint boxes across all pages
 
 ## Key Files & Recent Modifications
 - `src/components/FimHero3DScene.tsx` — Procedural Three.js 3D Ibadan route, pulsing pickup/drop-off pins, animated FIM dispatch bike + gold box, drag-to-orbit, Boost Rider & Reset View controls

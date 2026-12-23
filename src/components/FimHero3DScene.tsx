@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import gsap from "gsap";
-import { RotateCcw, Zap, Move3d, Navigation } from "lucide-react";
+import { RotateCcw, Zap, Navigation } from "lucide-react";
 
 export function FimHero3DScene() {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -543,56 +543,38 @@ export function FimHero3DScene() {
 
   return (
     <div className="relative overflow-hidden rounded-3xl border border-fim-border bg-gradient-to-b from-white via-fim-cream to-fim-cream-alt shadow-card">
-      {/* Top Floating HUD */}
-      <div className="pointer-events-none absolute left-4 right-4 top-4 z-10 flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-2 rounded-full border border-fim-border bg-white/90 px-3 py-1.5 text-[11px] font-bold text-fim-forest shadow-sm backdrop-blur-sm">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-fim-forest" />
-          Bodija → Ring Road · Live 3D Route
-        </span>
-        <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-fim-border bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-fim-muted backdrop-blur-sm">
-          <Move3d className="h-3.5 w-3.5 text-fim-gold-deep" /> Drag to rotate
-        </span>
-      </div>
-
       {/* Interactive 3D Canvas */}
       <div
         ref={containerRef}
         className={`h-[370px] w-full sm:h-[420px] ${
           isDragging ? "cursor-grabbing" : "cursor-grab"
         }`}
-        aria-label="Interactive 3D FIM Logistics dispatch bike moving along an Ibadan route"
+        aria-label="Interactive 3D FIM Logistics dispatch bike"
       />
 
-      {/* Bottom Interactive Controls */}
-      <div className="absolute bottom-3.5 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 rounded-full border border-fim-border bg-white/90 px-3 py-1.5 text-[11px] font-bold text-fim-ink shadow-sm backdrop-blur-sm">
-          <span className="h-2 w-2 rounded-full bg-fim-forest" /> Pickup
-          <span className="mx-1 text-fim-muted">→</span>
-          <span className="h-2 w-2 rounded-full bg-fim-gold-deep" /> Drop-off
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setTurboMode((v) => !v)}
-            className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold shadow-sm transition ${
-              turboMode
-                ? "bg-fim-forest text-fim-cream"
-                : "border border-fim-border bg-white/90 text-fim-forest hover:bg-fim-forest-soft"
-            }`}
-          >
-            <Zap className="h-3.5 w-3.5 text-fim-gold" />
-            {turboMode ? "Express Mode" : "Boost Rider"}
-          </button>
-          <button
-            type="button"
-            onClick={() => resetViewRef.current?.()}
-            className="inline-flex items-center gap-1 rounded-full border border-fim-border bg-white/90 px-2.5 py-1.5 text-[11px] font-bold text-fim-muted shadow-sm transition hover:text-fim-forest"
-            title="Reset 3D camera angle"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-          </button>
-        </div>
+      {/* Minimal Corner Controls */}
+      <div className="absolute bottom-3.5 right-3.5 z-10 flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => setTurboMode((v) => !v)}
+          className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold shadow-sm transition ${
+            turboMode
+              ? "bg-fim-forest text-fim-cream"
+              : "border border-fim-border bg-white/90 text-fim-forest hover:bg-fim-forest-soft"
+          }`}
+        >
+          <Zap className="h-3.5 w-3.5 text-fim-gold" />
+          {turboMode ? "Fast" : "Speed Up"}
+        </button>
+        <button
+          type="button"
+          onClick={() => resetViewRef.current?.()}
+          className="inline-flex items-center justify-center rounded-full border border-fim-border bg-white/90 p-1.5 text-fim-muted shadow-sm transition hover:text-fim-forest"
+          title="Reset view"
+          aria-label="Reset view"
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+        </button>
       </div>
     </div>
   );

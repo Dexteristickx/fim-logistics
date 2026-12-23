@@ -3,7 +3,6 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  Bike,
   CheckCircle2,
   Copy,
   MapPin,
@@ -262,15 +261,12 @@ export default function RequestRiderPage() {
           ) : (
             <>
               <div className="mb-8">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-fim-forest-soft px-3 py-1 text-xs font-bold text-fim-forest">
-                  <Bike className="h-3.5 w-3.5" /> Ibadan Instant Dispatch
-                </span>
-                <h1 className="mt-3 text-3xl font-extrabold text-fim-ink">
+                <h1 className="text-3xl font-extrabold text-fim-ink">
                   Request a Dispatch Rider
                 </h1>
                 <p className="mt-1.5 text-sm text-fim-muted">
-                  No sign-up needed. Enter your pickup &amp; drop-off landmarks and track your
-                  rider live.
+                  Enter your pickup and drop-off details below to get an instant price and
+                  tracking code.
                 </p>
               </div>
 
@@ -533,7 +529,7 @@ export default function RequestRiderPage() {
                               Standard Same-Day
                             </p>
                             <p className="text-[11px] text-fim-muted">
-                              Affordable Ibadan dispatch · No extra fee
+                              Regular dispatch with no extra fee
                             </p>
                           </div>
                         </button>
@@ -552,7 +548,7 @@ export default function RequestRiderPage() {
                               Express Direct (+{formatNaira(pricing.expressSurchargeNgn)})
                             </p>
                             <p className="text-[11px] text-fim-muted">
-                              Dedicated rider · Priority non-stop route
+                              Dedicated rider straight to drop-off
                             </p>
                           </div>
                         </button>
@@ -605,8 +601,8 @@ export default function RequestRiderPage() {
                   >
                     <Package className="h-4 w-4 text-fim-gold" />
                     {submitting
-                      ? "Creating Secure Dispatch Request..."
-                      : `Confirm Rider Request · ${formatNaira(quote.quotedFeeNgn)}`}
+                      ? "Submitting Request..."
+                      : `Confirm Request (${formatNaira(quote.quotedFeeNgn)})`}
                   </button>
                 </form>
 

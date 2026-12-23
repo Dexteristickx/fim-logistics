@@ -25,27 +25,27 @@ export function Footer() {
 
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-fim-gold">
-              Quick Access
+              Quick Links
             </h3>
             <ul className="mt-3 space-y-2.5 text-sm text-fim-cream/85">
               <li>
                 <Link href="/request" className="hover:text-fim-gold transition">
-                  Request a Dispatch Rider
+                  Request a Rider
                 </Link>
               </li>
               <li>
                 <Link href="/track" className="hover:text-fim-gold transition">
-                  Track a Delivery Movement
+                  Track a Delivery
                 </Link>
               </li>
               <li>
                 <Link href="/rider" className="hover:text-fim-gold transition">
-                  Rider Mobile Portal (PWA)
+                  Rider Portal
                 </Link>
               </li>
               <li>
                 <Link href="/admin" className="hover:text-fim-gold transition">
-                  Admin &amp; Dispatch Console
+                  Dispatch Console
                 </Link>
               </li>
             </ul>
@@ -53,28 +53,28 @@ export function Footer() {
 
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-fim-gold">
-              Operations &amp; Safety
+              Service Areas &amp; Hours
             </h3>
             <ul className="mt-3 space-y-3 text-sm text-fim-cream/85">
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-fim-gold" />
-                <span>Operating across Bodija, Ring Road, Akobo, UI, Challenge, Jericho, Dugbe &amp; more.</span>
+                <span>Bodija, Ring Road, Akobo, UI, Challenge, Jericho, Dugbe, Oluyole &amp; across Ibadan.</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-fim-gold" />
-                <span>Mon – Sat: 7:30 AM – 7:30 PM (WAT)</span>
+                <span>Mon to Sat, 7:30 AM to 7:30 PM</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-fim-gold" />
-                <span>4-digit PIN Proof of Delivery &amp; privacy-first masked tracking.</span>
+                <span>PIN-confirmed handoff on every delivery.</span>
               </li>
             </ul>
           </div>
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-fim-cream/65 sm:flex-row">
-          <p>© {new Date().getFullYear()} FIM Logistics Ibadan. Fast. Safe. Reliable.</p>
-          <p>NDPA-aware data minimization · Scoped live GPS tracking</p>
+          <p>© {new Date().getFullYear()} FIM Logistics. All rights reserved.</p>
+          <p>Fast. Safe. Reliable.</p>
         </div>
       </div>
     </footer>

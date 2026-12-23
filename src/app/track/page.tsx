@@ -14,11 +14,11 @@ export default function TrackIndexPage() {
               <Navigation className="h-6 w-6" />
             </span>
             <h1 className="mt-4 text-2xl font-extrabold text-fim-ink sm:text-3xl">
-              Track Your Delivery Movement
+              Track Your Delivery
             </h1>
             <p className="mt-2 text-sm text-fim-muted">
-              Enter your FIM Logistics tracking code to view live rider GPS movement and
-              timestamped delivery milestones.
+              Enter your tracking code below to check your rider&apos;s location and
+              delivery status.
             </p>
 
             <div className="mt-6">
@@ -28,8 +28,8 @@ export default function TrackIndexPage() {
             <div className="mt-6 flex items-start gap-2.5 rounded-2xl bg-fim-cream-alt p-4 text-xs text-fim-muted">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-fim-forest" />
               <span>
-                Tracking links use non-guessable codes and mask customer phone numbers &amp;
-                exact street numbers for your privacy.
+                Customer phone numbers and exact house numbers are kept private on public
+                tracking pages.
               </span>
             </div>
           </div>

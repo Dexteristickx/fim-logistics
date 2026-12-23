@@ -17,8 +17,8 @@ const FimHero3DScene = dynamic(
           className="h-16 w-auto animate-pulse object-contain"
           priority
         />
-        <p className="mt-4 text-xs font-bold uppercase tracking-wider text-fim-muted">
-          Loading Interactive 3D Route...
+        <p className="mt-4 text-xs font-semibold text-fim-muted">
+          FIM Logistics
         </p>
       </div>
     ),

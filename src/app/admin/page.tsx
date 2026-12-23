@@ -68,7 +68,7 @@ interface AdminRider {
 export default function AdminDashboardPage() {
   const [authenticated, setAuthenticated] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
-  const [email, setEmail] = useState("dispatch@fimlogistics.ng");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState("");
 
@@ -307,14 +307,9 @@ export default function AdminDashboardPage() {
                 type="submit"
                 className="w-full rounded-xl bg-fim-forest py-3 text-sm font-bold text-fim-cream hover:bg-fim-forest-dark transition"
               >
-                Sign In to Dispatch Console
+                Sign In
               </button>
             </form>
-
-            <div className="mt-5 rounded-xl bg-fim-cream-alt p-3 text-[11px] text-fim-muted">
-              <strong>Local Demo Default:</strong> <code>dispatch@fimlogistics.ng</code> /{" "}
-              <code>ChangeMe!Fim2026</code> (override via <code>.env.local</code> in production).
-            </div>
           </div>
         </div>
       </div>

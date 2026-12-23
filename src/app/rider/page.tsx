@@ -65,7 +65,7 @@ export default function RiderPortalPage() {
   const [loading, setLoading] = useState(true);
 
   // Login form
-  const [phone, setPhone] = useState("08034561122");
+  const [phone, setPhone] = useState("");
   const [pinCode, setPinCode] = useState("");
   const [loginError, setLoginError] = useState("");
 
@@ -280,15 +280,9 @@ export default function RiderPortalPage() {
                 type="submit"
                 className="w-full rounded-xl bg-fim-forest py-3 text-sm font-bold text-fim-cream hover:bg-fim-forest-dark transition"
               >
-                Sign In to Rider App
+                Sign In
               </button>
             </form>
-
-            <div className="mt-5 rounded-xl bg-fim-cream-alt p-3 text-[11px] text-fim-muted">
-              <strong>Demo Rider:</strong> Phone <code>08034561122</code> · PIN <code>1234</code>{" "}
-              (assigned to live demo order <code>FIM-DEMO-2026</code>, Recipient Delivery PIN:{" "}
-              <code>4829</code>).
-            </div>
           </div>
         </div>
       </div>

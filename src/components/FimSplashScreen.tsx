@@ -174,9 +174,9 @@ export function FimSplashScreen() {
       <button
         type="button"
         onClick={handleSkip}
-        className="absolute right-5 top-5 rounded-full border border-fim-border bg-white/90 px-3.5 py-1.5 text-xs font-bold text-fim-muted shadow-sm transition hover:border-fim-forest hover:text-fim-forest"
+        className="absolute right-5 top-5 rounded-full border border-fim-border bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-fim-muted shadow-sm transition hover:border-fim-forest hover:text-fim-forest"
       >
-        Skip →
+        Skip
       </button>
 
       {/* Brand Lockup */}
@@ -193,12 +193,12 @@ export function FimSplashScreen() {
         </div>
         <p
           ref={taglineRef}
-          className="mt-4 text-xs font-extrabold uppercase tracking-[0.2em] text-fim-forest"
+          className="mt-4 text-xs font-bold uppercase tracking-[0.16em] text-fim-forest"
         >
           We&apos;re Here To Move What Matters
         </p>
-        <p className="mt-1 text-xs font-semibold text-fim-gold-deep">
-          Pickups • Deliveries • Drop-offs · Ibadan
+        <p className="mt-1 text-xs font-medium text-fim-gold-deep">
+          Pickups, Deliveries &amp; Drop-offs
         </p>
       </div>
 
@@ -326,16 +326,10 @@ export function FimSplashScreen() {
           />
         </div>
 
-        <div className="mt-2 flex items-center justify-between text-[11px] font-bold text-fim-muted">
-          <span className="inline-flex items-center gap-1 text-fim-forest">
-            <span className="h-2 w-2 rounded-full bg-fim-forest" /> Pickup
-          </span>
-          <span className="tracking-wider uppercase text-[10px] text-fim-muted/80">
-            Fast · Safe · Reliable
-          </span>
-          <span className="inline-flex items-center gap-1 text-fim-gold-deep">
-            Drop-off <span className="h-2 w-2 rounded-full bg-fim-gold-deep" />
-          </span>
+        <div className="mt-2 flex items-center justify-between text-[11px] font-semibold text-fim-muted">
+          <span className="text-fim-forest">Pickup</span>
+          <span className="text-[11px] text-fim-muted/80">Fast. Safe. Reliable.</span>
+          <span className="text-fim-gold-deep">Drop-off</span>
         </div>
       </div>
     </div>

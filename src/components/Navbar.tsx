@@ -3,14 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Bike, MapPin, ShieldCheck } from "lucide-react";
+import { Menu, X, Bike } from "lucide-react";
 import { useState } from "react";
 
 const navLinks = [
   { href: "/request", label: "Request a Rider" },
   { href: "/track", label: "Track Delivery" },
-  { href: "/rider", label: "Rider App" },
-  { href: "/admin", label: "Dispatch Hub" },
+  { href: "/rider", label: "Rider Portal" },
+  { href: "/admin", label: "Dispatch" },
 ];
 
 export function Navbar() {
@@ -20,25 +20,20 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-fim-border/80 bg-fim-cream/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5 group">
+        <Link href="/" className="flex items-center gap-2.5">
           <div className="relative h-9 w-16 shrink-0">
             <Image
               src="/brand/fim-logo-mark.png"
-              alt="FIM Logistics Logo"
+              alt="FIM Logistics"
               fill
               sizes="64px"
               className="object-contain object-left"
               priority
             />
           </div>
-          <div className="hidden sm:block leading-tight">
-            <span className="block text-sm font-extrabold tracking-wide text-fim-forest">
-              FIM LOGISTICS
-            </span>
-            <span className="flex items-center gap-1 text-[11px] font-medium text-fim-muted">
-              <MapPin className="h-3 w-3 text-fim-gold-deep" /> Ibadan Dispatch
-            </span>
-          </div>
+          <span className="hidden text-sm font-extrabold tracking-wide text-fim-forest sm:inline">
+            FIM LOGISTICS
+          </span>
         </Link>
 
         {/* Desktop navigation */}
@@ -95,10 +90,6 @@ export function Navbar() {
                 {item.label}
               </Link>
             ))}
-            <div className="mt-2 flex items-center gap-2 rounded-xl bg-fim-cream-alt px-3.5 py-2.5 text-xs text-fim-muted">
-              <ShieldCheck className="h-4 w-4 text-fim-forest shrink-0" />
-              <span>Encrypted tracking &amp; PIN-verified deliveries across Ibadan.</span>
-            </div>
           </div>
         </div>
       )}
