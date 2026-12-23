@@ -4,11 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 
-const SESSION_KEY = "fim_splash_seen_v1";
-
 export function FimSplashScreen() {
-  // Start visible on frame 0 so the landing page never flashes before the splash.
-  // Returning visits in the same session are hidden pre-paint via html[data-fim-splash="done"].
+  // Start visible on frame 0 on "/" so the landing page never flashes first.
+  // Non-home routes (/request, /track, /rider, /admin) are hidden pre-paint via html[data-fim-splash="done"].
   const [visible, setVisible] = useState(true);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const logoRef = useRef<HTMLDivElement | null>(null);
@@ -20,11 +18,6 @@ export function FimSplashScreen() {
   const tlRef = useRef<gsap.core.Timeline | null>(null);
 
   function finishSplash() {
-    try {
-      sessionStorage.setItem(SESSION_KEY, "1");
-    } catch {
-      // Ignore storage restrictions
-    }
     if (typeof document !== "undefined") {
       document.documentElement.dataset.fimSplash = "done";
     }
@@ -37,7 +30,7 @@ export function FimSplashScreen() {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    // Pre-paint script already decided whether to skip for returning session navigations
+    // Pre-paint script already decided whether to skip (non-home pages or reduced-motion)
     if (document.documentElement.dataset.fimSplash === "done") {
       setVisible(false);
       window.dispatchEvent(new Event("fim:splash-done"));
@@ -45,11 +38,6 @@ export function FimSplashScreen() {
     }
 
     document.documentElement.dataset.fimSplash = "active";
-    try {
-      sessionStorage.setItem(SESSION_KEY, "1");
-    } catch {
-      // Ignore storage errors in restricted browsing modes
-    }
 
     if (!overlayRef.current) return;
 

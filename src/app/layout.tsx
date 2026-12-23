@@ -29,7 +29,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var p=new URLSearchParams(window.location.search).get('splash')==='1';var r=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;var s=sessionStorage.getItem('fim_splash_seen_v1')==='1';document.documentElement.dataset.fimSplash=(!p&&(r||s))?'done':'active';}catch(e){document.documentElement.dataset.fimSplash='active';}})();`,
+            __html: `(function(){try{var p=new URLSearchParams(window.location.search).get('splash')==='1';var r=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;var isHome=window.location.pathname==='/'||window.location.pathname==='';document.documentElement.dataset.fimSplash=(p||(isHome&&!r))?'active':'done';}catch(e){document.documentElement.dataset.fimSplash='done';}})();`,
           }}
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
